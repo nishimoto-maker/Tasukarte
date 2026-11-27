@@ -269,6 +269,33 @@ public class StaffService {
 		// 更新した職員情報を保存
 		staffRepository.save(staff);
 	}
+	
+	// 職員情報を論理削除する
+	@Transactional
+	public void deleteStaff(Integer staffId) {
+
+	    // ログイン中の認証情報を取得
+	    Authentication authentication =
+	            SecurityContextHolder.getContext().getAuthentication();
+
+	    // ログイン中のユーザー情報を取得
+	    LoginUser loginUser = (LoginUser) authentication.getPrincipal();
+
+	    // ログイン中の職員の病院IDを取得
+	    Integer hospitalId = loginUser.getHospitalId();
+
+	    // 職員IDと病院IDを使って削除対象の職員情報を取得
+	    Staff staff = staffRepository.findStaffDetailByStaffId(
+	            staffId, hospitalId)
+	            .orElseThrow(() -> new IllegalStateException(
+	                    "職員情報が見つかりません。"));
+
+	    // 削除フラグをtrueに変更する
+	    staff.setIsDeleted(true);
+
+	    // 更新した職員情報を保存する
+	    staffRepository.save(staff);
+	}
 
 	// 役職一覧を取得する
 	public List<HospitalPosition> getPositionList() {

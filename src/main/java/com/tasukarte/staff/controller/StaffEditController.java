@@ -1,4 +1,3 @@
-
 package com.tasukarte.staff.controller;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -111,7 +110,15 @@ public class StaffEditController {
 			return "staff/staff-edit";
 		}
 
-		// 更新完了後、職員一覧画面へ戻る
-		return "redirect:/staff";
+		// 更新完了後、編集完了画面へ移動する
+		return "redirect:/staff/edit/complete";
+	}
+
+	// 職員情報編集完了画面を表示する
+	@GetMapping("/staff/edit/complete")
+	public String showEditComplete() {
+
+		// 編集完了画面を表示する
+		return "staff/staff-edit-complete";
 	}
 }
