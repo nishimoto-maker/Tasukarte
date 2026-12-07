@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>職員情報削除</title>
+</head>
+
+<body>
+
+	<h1>職員情報削除</h1>
+
+	<div style="text-align: center;">
+
+		<p>
+			職員ID：
+			<span th:text="${staff.staffId}"></span>
+		</p>
+
+		<p>
+			氏名（漢字）：
+			<span th:text="${staff.nameKanji}"></span>
+		</p>
+
+		<p>
+			氏名（カナ）：
+			<span th:text="${staff.nameKana}"></span>
+		</p>
+
+		<p>
+			性別：
+			<span th:switch="${staff.gender}">
+				<span th:case="0">その他</span>
+				<span th:case="1">男性</span>
+				<span th:case="2">女性</span>
+			</span>
+		</p>
+
+		<p>
+			役職：
+			<span th:text="${staff.positionName}"></span>
+		</p>
+
+		<p>
+			権限：
+			<span th:text="${staff.roleName}"></span>
+		</p>
+
+		<a href="/staff">戻る</a>
+
+		<a th:href="@{/staff/{staffId}/delete/confirm(staffId=${staff.staffId})}">
+			削除
+		</a>
+
+	</div>
+
+</body>
+
+</html>

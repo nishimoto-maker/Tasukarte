@@ -96,7 +96,8 @@ public class StaffService {
 					staff.getStaffId(),
 					staff.getNameKanji(),
 					staff.getGender(),
-					staff.getHospitalPosition().getPositionName());
+					staff.getHospitalPosition().getPositionName(),
+					staff.getIsDeleted());
 
 			// DTOをリストに追加
 			dtoList.add(dto);
@@ -267,6 +268,37 @@ public class StaffService {
 		staff.setIsDeleted(dto.getIsDeleted());
 
 		// 更新した職員情報を保存
+		staffRepository.save(staff);
+	}
+
+	// 職員情報を論理削除する
+	@Transactional
+	public void deleteStaff(Integer staffId) {
+
+		// ログイン中の認証情報を取得
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+		// ログイン中のユーザー情報を取得
+		LoginUser loginUser = (LoginUser) authentication.getPrincipal();
+
+		// ログイン中の職員の病院IDを取得
+		Integer hospitalId = loginUser.getHospitalId();
+
+		// 職員IDと病院IDを使って削除対象の職員情報を取得
+		Staff staff = staffRepository.findStaffDetailByStaffId(
+				staffId, hospitalId)
+				.orElseThrow(() -> new IllegalStateException(
+						"職員情報が見つかりません。"));
+		
+		// すでに退職済みの場合は処理を中止する
+		if (staff.getIsDeleted()) {
+		    throw new IllegalStateException("この職員はすでに退職済みです。");
+		}
+		
+		// 削除フラグをtrueに変更する
+		staff.setIsDeleted(true);
+
+		// 更新した職員情報を保存する
 		staffRepository.save(staff);
 	}
 

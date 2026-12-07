@@ -15,16 +15,22 @@ public class StaffListDto {
 	// 役職名
 	private String positionName;
 
+	// 退職状態
+	private boolean isDeleted;
+
 	public StaffListDto(
 			Integer staffId,
 			String nameKanji,
 			short gender,
-			String positionName) {
+			String positionName,
+			boolean isDeleted) {
 
 		this.staffId = staffId;
 		this.nameKanji = nameKanji;
 		this.gender = gender;
 		this.positionName = positionName;
+		this.isDeleted = isDeleted;
+
 	}
 
 	public Integer getStaffId() {
@@ -41,5 +47,9 @@ public class StaffListDto {
 
 	public String getPositionName() {
 		return positionName;
+	}
+
+	public boolean getIsDeleted() {
+		return isDeleted;
 	}
 }

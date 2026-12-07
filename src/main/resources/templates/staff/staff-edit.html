@@ -13,6 +13,9 @@
 	<form th:action="@{/staff/{staffId}/edit(staffId=${staffEditDto.staffId})}" th:object="${staffEditDto}"
 		method="post">
 
+		<!-- CSRFトークン -->
+		<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
 		<!-- 職員ID -->
 		<div>
 			<label>職員ID</label>

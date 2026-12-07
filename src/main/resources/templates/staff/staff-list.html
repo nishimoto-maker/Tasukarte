@@ -38,18 +38,18 @@
 		<!-- 役職 -->
 		<p>役職：</p>
 		<label>
-			<input type="radio" name="position" value="1"> 医者
+			<input type="radio" name="positionId" value="1"> 医者
 		</label>
 		<label>
-			<input type="radio" name="position" value="2"> 医療事務
+			<input type="radio" name="positionId" value="2"> 医療事務
 		</label>
 		<label>
-			<input type="radio" name="position" value="3"> 看護師
+			<input type="radio" name="positionId" value="3"> 看護師
 		</label>
 
 		<!-- 権限 -->
 		<p>権限：</p>
-		<select name="role">
+		<select name="roleId">
 			<option value="">選択してください</option>
 			<option value="1">一般</option>
 			<option value="2">院内システム管理者</option>
@@ -57,7 +57,7 @@
 
 		<!-- 登録状況 -->
 		<p>登録状況：</p>
-		<select name="is_deleted">
+		<select name="isDeleted">
 			<option value="">選択してください</option>
 			<option value="false">在籍</option>
 			<option value="true">退職</option>
@@ -92,7 +92,11 @@
 				<td th:if="${isAdmin}">
 					<a th:href="@{/staff/{staffId}(staffId=${staff.staffId})}">確認</a>
 					<a th:href="@{/staff/{staffId}/edit(staffId=${staff.staffId})}">編集</a>
-					<a href="#">削除</a>
+
+					<a th:href="@{/staff/{staffId}/delete(staffId=${staff.staffId})}" th:if="${!staff.isDeleted}">
+						削除
+					</a>
+
 				</td>
 			</tr>
 		</tbody>
