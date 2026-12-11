@@ -11,17 +11,17 @@
 	<h1>職員一覧</h1>
 
 	<!-- 登録ボタン -->
-	<a href="/staff/register" th:if="${isAdmin}">登録</a>
+	<a th:href="@{/staff/new}" th:if="${isAdmin}">登録</a>
 
 	<!-- 戻るボタン -->
 	<a href="/top">トップページへ</a>
 
 	<!-- 検索フォーム -->
-	<form th:action="@{/staff/list}" method="get">
+	<form th:action="@{/staff}" method="get">
 
 		<!-- 氏名 -->
 		<label>氏名：</label>
-		<input type="text" name="name">
+		<input type="text" name="name" required>
 
 		<!-- 性別 -->
 		<p>性別：</p>
@@ -90,9 +90,13 @@
 				</td>
 				<td th:text="${staff.positionName}"></td>
 				<td th:if="${isAdmin}">
-					<a href="#">確認</a>
-					<a href="#">編集</a>
-					<a href="#">削除</a>
+					<a th:href="@{/staff/{staffId}(staffId=${staff.staffId})}">確認</a>
+					<a th:href="@{/staff/{staffId}/edit(staffId=${staff.staffId})}">編集</a>
+
+					<a th:href="@{/staff/{staffId}/delete(staffId=${staff.staffId})}" th:if="${!staff.isDeleted}">
+						削除
+					</a>
+
 				</td>
 			</tr>
 		</tbody>
