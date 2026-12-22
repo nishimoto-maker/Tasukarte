@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>病院詳細</title>
+</head>
+
+<body>
+	<h1>病院詳細</h1>
+
+	<dl>
+		<dt>病院名</dt>
+		<dd th:text="${hospital.hospitalName}"></dd>
+
+		<dt>住所</dt>
+		<dd th:text="${hospital.address}"></dd>
+
+		<dt>郵便番号</dt>
+		<dd th:text="${hospital.postCode}"></dd>
+
+		<dt>電話番号</dt>
+		<dd th:text="${hospital.phoneNumber}"></dd>
+
+		<dt>メールアドレス</dt>
+		<dd th:text="${hospital.hospitalMail}"></dd>
+	</dl>
+
+	<a th:href="@{/admin/hospital}">病院一覧へ戻る</a>
+</body>
+
+</html>

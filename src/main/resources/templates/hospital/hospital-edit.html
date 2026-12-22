@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>病院編集</title>
+</head>
+
+<body>
+	<h1>病院編集</h1>
+
+	<form th:action="@{/admin/hospital/{hospitalId}/edit/confirm(hospitalId=${hospital.hospitalId})}" method="post">
+
+		<div>
+			<label>病院名</label>
+			<input type="text" name="hospitalName"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.hospitalName : hospital.hospitalName}">
+		</div>
+
+		<div>
+			<label>住所</label>
+			<input type="text" name="address"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.address : hospital.address}">
+		</div>
+
+		<div>
+			<label>郵便番号</label>
+			<input type="text" name="postCode"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.postCode : hospital.postCode}">
+		</div>
+
+		<div>
+			<label>電話番号</label>
+			<input type="text" name="phoneNumber"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.phoneNumber : hospital.phoneNumber}">
+		</div>
+
+		<div>
+			<p>診療科</p>
+			<div th:each="department : ${medicalDepartments}">
+				<label>
+					<input type="checkbox" name="medicalDepartmentIds" th:value="${department.medicalDepartmentId}"
+						th:checked="${hospitalEditDto != null
+        ? (hospitalEditDto.medicalDepartmentIds != null
+            and #lists.contains(hospitalEditDto.medicalDepartmentIds, department.medicalDepartmentId))
+        : #lists.contains(
+            hospitalMedicalDepartments.![medicalDepartment.medicalDepartmentId],
+            department.medicalDepartmentId)}">
+
+					<span th:text="${department.medicalDepartmentName}"></span>
+				</label>
+			</div>
+		</div>
+
+		<div>
+			<p>病床数</p>
+			<div th:each="bedType : ${bedTypes}">
+				<div>
+					<p th:text="${bedType.bedTypeName}"></p>
+
+					<label>
+						許可病床数
+						<input type="number" th:name="|authorizedBedCounts[${bedType.bedTypeId}]|" th:value="${hospitalEditDto != null and hospitalEditDto.authorizedBedCounts != null
+            ? hospitalEditDto.authorizedBedCounts[bedType.bedTypeId]
+            : (hospitalBedTypeMap[bedType.bedTypeId] == null
+                ? 0
+                : hospitalBedTypeMap[bedType.bedTypeId].authorizedBedCount)}">
+					</label>
+
+					<label>
+						稼働病床数
+						<input type="number" th:name="|operationalBedCounts[${bedType.bedTypeId}]|" th:value="${hospitalEditDto != null and hospitalEditDto.operationalBedCounts != null
+            ? hospitalEditDto.operationalBedCounts[bedType.bedTypeId]
+            : (hospitalBedTypeMap[bedType.bedTypeId] == null
+                ? 0
+                : hospitalBedTypeMap[bedType.bedTypeId].operationalBedCount)}">
+					</label>
+				</div>
+			</div>
+		</div>
+
+		<div>
+			<label>病院長名</label>
+			<input type="text" name="hospitalDirectorName"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.hospitalDirectorName : hospital.hospitalDirectorName}">
+		</div>
+
+		<div>
+			<label>設立日</label>
+			<input type="date" name="establishedDate"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.establishedDate : hospital.establishedDate}">
+		</div>
+
+		<div>
+			<label>メールアドレス</label>
+			<input type="email" name="hospitalMail"
+				th:value="${hospitalEditDto != null ? hospitalEditDto.hospitalMail : hospital.hospitalMail}">
+		</div>
+
+		<div>
+			<button type="submit">確認</button>
+		</div>
+
+	</form>
+</body>
+
+</html>

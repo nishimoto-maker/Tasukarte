@@ -1,22 +1,56 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
-    <meta charset="UTF-8">
-    <title>病院一覧</title>
+	<meta charset="UTF-8">
+	<title>病院一覧</title>
 </head>
+
 <body>
 
-    <h1>病院一覧</h1>
-    
-    <p th:if="${#lists.isEmpty(hospitals)}">
-    病院が登録されていません。
-</p>
+	<h1>病院一覧</h1>
 
-<ul th:unless="${#lists.isEmpty(hospitals)}">
-    <li th:each="hospital : ${hospitals}"
-        th:text="${hospital.hospitalName}">
-    </li>
-</ul>
+	<!-- キーワード検索 -->
+	<form th:action="@{/admin/hospital}" method="get">
+		<input type="text" name="keyword" placeholder="病院名を入力してください" th:value="${keyword}">
+		<button type="submit">検索</button>
+	</form>
+
+	<!-- 絞り込み条件 -->
+	<details>
+		<summary>絞り込み検索</summary>
+
+		<p>診療科・設立日・病床数による絞り込み条件は、次の段階で追加します。</p>
+	</details>
+
+	<!-- 病院一覧 -->
+	<h2>検索結果</h2>
+
+	<p th:if="${#lists.isEmpty(hospitals) and (keyword == null or keyword.isBlank())}">
+		病院が登録されていません。
+	</p>
+
+	<p th:if="${#lists.isEmpty(hospitals) and keyword != null and !keyword.isBlank()}">
+		該当する病院は見つかりませんでした。
+	</p>
+
+	<div th:unless="${#lists.isEmpty(hospitals)}">
+
+		<p>
+			検索結果：
+			<span th:text="${#lists.size(hospitals)}"></span>件
+		</p>
+
+		<ul>
+			<li th:each="hospital : ${hospitals}">
+				<a th:href="@{/admin/hospital/{hospitalId}(hospitalId=${hospital.hospitalId})}"
+					th:text="${hospital.hospitalName}">
+				</a>
+			</li>
+		</ul>
+
+	</div>
+
 </body>
+
 </html>
