@@ -7,6 +7,7 @@
 </head>
 
 <body>
+
 	<h1>病院詳細</h1>
 
 	<dl>
@@ -26,7 +27,17 @@
 		<dd th:text="${hospital.hospitalMail}"></dd>
 	</dl>
 
-	<a th:href="@{/admin/hospital}">病院一覧へ戻る</a>
+	<!-- 医者かつ自分の所属病院以外の場合に表示 -->
+	<a th:if="${loginUser != null
+        and loginUser.positionId == 1
+        and loginUser.hospitalId != hospital.hospitalId}" th:href="@{/referrals/create}">
+		紹介状を作成
+	</a>
+
+	<br>
+
+	<a th:href="@{/hospital/search}">病院一覧へ戻る</a>
+
 </body>
 
 </html>

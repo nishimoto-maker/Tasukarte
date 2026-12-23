@@ -7,6 +7,7 @@
 </head>
 
 <body>
+
 	<h1>病院編集確認</h1>
 
 	<div>
@@ -33,7 +34,7 @@
 		<p>診療科</p>
 		<div th:each="department : ${medicalDepartments}">
 			<span th:if="${hospitalEditDto.medicalDepartmentIds != null
-                and #lists.contains(hospitalEditDto.medicalDepartmentIds, department.medicalDepartmentId)}"
+				and #lists.contains(hospitalEditDto.medicalDepartmentIds, department.medicalDepartmentId)}"
 				th:text="${department.medicalDepartmentName}">
 			</span>
 		</div>
@@ -41,17 +42,24 @@
 
 	<div>
 		<p>病床数</p>
+
 		<div th:each="bedType : ${bedTypes}">
 			<p th:text="${bedType.bedTypeName}"></p>
+
 			<p>
 				許可病床数：
 				<span th:text="${hospitalEditDto.authorizedBedCounts != null
-                    ? hospitalEditDto.authorizedBedCounts[bedType.bedTypeId] : 0}"></span>
+					and hospitalEditDto.authorizedBedCounts[bedType.bedTypeId] != null
+					? hospitalEditDto.authorizedBedCounts[bedType.bedTypeId] : 0}">
+				</span>
 			</p>
+
 			<p>
 				稼働病床数：
 				<span th:text="${hospitalEditDto.operationalBedCounts != null
-                    ? hospitalEditDto.operationalBedCounts[bedType.bedTypeId] : 0}"></span>
+					and hospitalEditDto.operationalBedCounts[bedType.bedTypeId] != null
+					? hospitalEditDto.operationalBedCounts[bedType.bedTypeId] : 0}">
+				</span>
 			</p>
 		</div>
 	</div>
@@ -71,62 +79,14 @@
 		<span th:text="${hospitalEditDto.hospitalMail}"></span>
 	</div>
 
-
 	<!-- 編集画面に戻る -->
-	<form th:action="@{/admin/hospital/{hospitalId}/edit(hospitalId=${hospitalId})}" method="post">
-
-		<input type="hidden" name="hospitalName" th:value="${hospitalEditDto.hospitalName}">
-		<input type="hidden" name="address" th:value="${hospitalEditDto.address}">
-		<input type="hidden" name="postCode" th:value="${hospitalEditDto.postCode}">
-		<input type="hidden" name="phoneNumber" th:value="${hospitalEditDto.phoneNumber}">
-		<input type="hidden" name="hospitalDirectorName" th:value="${hospitalEditDto.hospitalDirectorName}">
-		<input type="hidden" name="establishedDate" th:value="${hospitalEditDto.establishedDate}">
-		<input type="hidden" name="hospitalMail" th:value="${hospitalEditDto.hospitalMail}">
-
-		<div th:if="${hospitalEditDto.medicalDepartmentIds != null}">
-			<input type="hidden" name="medicalDepartmentIds"
-				th:each="departmentId : ${hospitalEditDto.medicalDepartmentIds}" th:value="${departmentId}">
-		</div>
-
-		<div th:if="${hospitalEditDto.authorizedBedCounts != null}">
-			<input type="hidden" th:each="entry : ${hospitalEditDto.authorizedBedCounts}"
-				th:name="|authorizedBedCounts[${entry.key}]|" th:value="${entry.value}">
-		</div>
-
-		<div th:if="${hospitalEditDto.operationalBedCounts != null}">
-			<input type="hidden" th:each="entry : ${hospitalEditDto.operationalBedCounts}"
-				th:name="|operationalBedCounts[${entry.key}]|" th:value="${entry.value}">
-		</div>
+	<form th:action="@{/hospital/{hospitalId}/edit(hospitalId=${hospitalId})}" method="get">
 
 		<button type="submit">戻る</button>
 	</form>
 
-	<!-- 変更処理へ進む -->
-	<form th:action="@{/admin/hospital/{hospitalId}/edit/complete(hospitalId=${hospitalId})}" method="post">
-
-		<input type="hidden" name="hospitalName" th:value="${hospitalEditDto.hospitalName}">
-		<input type="hidden" name="address" th:value="${hospitalEditDto.address}">
-		<input type="hidden" name="postCode" th:value="${hospitalEditDto.postCode}">
-		<input type="hidden" name="phoneNumber" th:value="${hospitalEditDto.phoneNumber}">
-		<input type="hidden" name="hospitalDirectorName" th:value="${hospitalEditDto.hospitalDirectorName}">
-		<input type="hidden" name="establishedDate" th:value="${hospitalEditDto.establishedDate}">
-		<input type="hidden" name="hospitalMail" th:value="${hospitalEditDto.hospitalMail}">
-
-		<div th:if="${hospitalEditDto.medicalDepartmentIds != null}">
-			<input type="hidden" name="medicalDepartmentIds"
-				th:each="departmentId : ${hospitalEditDto.medicalDepartmentIds}" th:value="${departmentId}">
-		</div>
-
-		<div th:if="${hospitalEditDto.authorizedBedCounts != null}">
-			<input type="hidden" th:each="entry : ${hospitalEditDto.authorizedBedCounts}"
-				th:name="|authorizedBedCounts[${entry.key}]|" th:value="${entry.value}">
-		</div>
-
-		<div th:if="${hospitalEditDto.operationalBedCounts != null}">
-			<input type="hidden" th:each="entry : ${hospitalEditDto.operationalBedCounts}"
-				th:name="|operationalBedCounts[${entry.key}]|" th:value="${entry.value}">
-		</div>
-
+	<!-- 病院情報の変更処理へ進む -->
+	<form th:action="@{/hospital/{hospitalId}(hospitalId=${hospitalId})}" method="post">
 		<button type="submit">変更する</button>
 	</form>
 

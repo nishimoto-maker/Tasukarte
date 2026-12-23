@@ -1,29 +1,51 @@
-
 package com.tasukarte.hospital.dto;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class HospitalEditDto {
 
 	// 病院情報
+
+	@NotBlank
 	private String hospitalName;
+
+	@NotBlank
 	private String address;
+
+	@NotBlank
 	private String postCode;
+
+	@NotBlank
 	private String phoneNumber;
+
+	@NotBlank
 	private String hospitalDirectorName;
+
+	@NotNull
 	private LocalDate establishedDate;
+
+	@NotBlank
 	private String hospitalMail;
 
 	// 診療科ID一覧
 	private List<Integer> medicalDepartmentIds;
 
 	// 病床種別IDごとの許可病床数
-	private Map<Integer, Integer> authorizedBedCounts;
+	@NotNull
+	private Map<Integer, @NotNull @Min(0) Integer> authorizedBedCounts = new HashMap<>();
 
 	// 病床種別IDごとの稼働病床数
-	private Map<Integer, Integer> operationalBedCounts;
+	@NotNull
+	private Map<Integer, @NotNull @Min(0) Integer> operationalBedCounts = new HashMap<>();
+
+	// getter・setter
 
 	public String getHospitalName() {
 		return hospitalName;

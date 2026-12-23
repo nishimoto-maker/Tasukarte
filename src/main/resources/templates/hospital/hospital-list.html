@@ -7,50 +7,92 @@
 </head>
 
 <body>
-
 	<h1>病院一覧</h1>
 
-	<!-- キーワード検索 -->
-	<form th:action="@{/admin/hospital}" method="get">
+	<!-- 病院名検索 -->
+	<form th:action="@{/hospital/search}" method="get">
+		<h2>病院名検索</h2>
 		<input type="text" name="keyword" placeholder="病院名を入力してください" th:value="${keyword}">
 		<button type="submit">検索</button>
+
+		<!-- 絞り込み条件 -->
+		<details>
+			<summary>絞り込み検索</summary>
+
+			<!-- 診療科 -->
+			<h3>診療科</h3>
+			<div th:each="department : ${medicalDepartments}">
+				<label>
+					<input type="checkbox" name="medicalDepartmentIds" th:value="${department.medicalDepartmentId}"
+						th:checked="${medicalDepartmentIds != null and medicalDepartmentIds.contains(department.medicalDepartmentId)}">
+					<span th:text="${department.medicalDepartmentName}"></span>
+				</label>
+			</div>
+
+			<!-- 設立日 -->
+			<h3>設立日</h3>
+			<label>
+				開始日：
+				<input type="date" name="establishedDateFrom" th:value="${establishedDateFrom}">
+			</label>
+			<label>
+				終了日：
+				<input type="date" name="establishedDateTo" th:value="${establishedDateTo}">
+			</label>
+
+			<!-- 許可病床数 -->
+			<h3>許可病床数</h3>
+			<label>
+				最小：
+				<input type="number" name="authorizedBedCountMin" min="0" th:value="${authorizedBedCountMin}">
+			</label>
+			<label>
+				最大：
+				<input type="number" name="authorizedBedCountMax" min="0" th:value="${authorizedBedCountMax}">
+			</label>
+
+			<!-- 稼働病床数 -->
+			<h3>稼働病床数</h3>
+			<label>
+				最小：
+				<input type="number" name="operationalBedCountMin" min="0" th:value="${operationalBedCountMin}">
+			</label>
+			<label>
+				最大：
+				<input type="number" name="operationalBedCountMax" min="0" th:value="${operationalBedCountMax}">
+			</label>
+		</details>
+
+		<button type="submit">この条件で検索</button>
 	</form>
 
-	<!-- 絞り込み条件 -->
-	<details>
-		<summary>絞り込み検索</summary>
-
-		<p>診療科・設立日・病床数による絞り込み条件は、次の段階で追加します。</p>
-	</details>
-
-	<!-- 病院一覧 -->
-	<h2>検索結果</h2>
-
-	<p th:if="${#lists.isEmpty(hospitals) and (keyword == null or keyword.isBlank())}">
-		病院が登録されていません。
+	<!-- 入力エラーメッセージ -->
+	<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red;">
 	</p>
 
-	<p th:if="${#lists.isEmpty(hospitals) and keyword != null and !keyword.isBlank()}">
-		該当する病院は見つかりませんでした。
-	</p>
+	<!-- 検索結果 -->
+	<div th:if="${errorMessage == null}">
+		<h2>検索結果</h2>
 
-	<div th:unless="${#lists.isEmpty(hospitals)}">
-
-		<p>
-			検索結果：
-			<span th:text="${#lists.size(hospitals)}"></span>件
+		<p th:if="${#lists.isEmpty(hospitals)}">
+			該当する病院は見つかりませんでした。
 		</p>
 
-		<ul>
-			<li th:each="hospital : ${hospitals}">
-				<a th:href="@{/admin/hospital/{hospitalId}(hospitalId=${hospital.hospitalId})}"
-					th:text="${hospital.hospitalName}">
-				</a>
-			</li>
-		</ul>
+		<div th:unless="${#lists.isEmpty(hospitals)}">
+			<p>
+				検索結果：
+				<span th:text="${#lists.size(hospitals)}"></span>件
+			</p>
 
+			<ul>
+				<li th:each="hospital : ${hospitals}">
+					<a th:href="@{/hospital/{hospitalId}(hospitalId=${hospital.hospitalId})}"
+						th:text="${hospital.hospitalName}">
+					</a>
+				</li>
+			</ul>
+		</div>
 	</div>
-
 </body>
 
 </html>

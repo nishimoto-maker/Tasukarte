@@ -1,4 +1,3 @@
-
 package com.tasukarte.hospital.repository;
 
 import java.util.List;
@@ -12,4 +11,7 @@ public interface HospitalMedicalDepartmentRepository
 		extends JpaRepository<HospitalMedicalDepartment, HospitalMedicalDepartmentId> {
 
 	List<HospitalMedicalDepartment> findByHospitalHospitalId(Integer hospitalId);
+
+	// 指定した病院に紐づく診療科情報を削除する
+	void deleteByHospitalHospitalId(Integer hospitalId);
 }
