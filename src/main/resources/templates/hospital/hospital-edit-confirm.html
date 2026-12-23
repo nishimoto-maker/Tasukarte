@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>病院編集確認</title>
+</head>
+
+<body>
+
+	<h1>病院編集確認</h1>
+
+	<div>
+		<p>病院名</p>
+		<span th:text="${hospitalEditDto.hospitalName}"></span>
+	</div>
+
+	<div>
+		<p>住所</p>
+		<span th:text="${hospitalEditDto.address}"></span>
+	</div>
+
+	<div>
+		<p>郵便番号</p>
+		<span th:text="${hospitalEditDto.postCode}"></span>
+	</div>
+
+	<div>
+		<p>電話番号</p>
+		<span th:text="${hospitalEditDto.phoneNumber}"></span>
+	</div>
+
+	<div>
+		<p>診療科</p>
+		<div th:each="department : ${medicalDepartments}">
+			<span th:if="${hospitalEditDto.medicalDepartmentIds != null
+				and #lists.contains(hospitalEditDto.medicalDepartmentIds, department.medicalDepartmentId)}"
+				th:text="${department.medicalDepartmentName}">
+			</span>
+		</div>
+	</div>
+
+	<div>
+		<p>病床数</p>
+
+		<div th:each="bedType : ${bedTypes}">
+			<p th:text="${bedType.bedTypeName}"></p>
+
+			<p>
+				許可病床数：
+				<span th:text="${hospitalEditDto.authorizedBedCounts != null
+					and hospitalEditDto.authorizedBedCounts[bedType.bedTypeId] != null
+					? hospitalEditDto.authorizedBedCounts[bedType.bedTypeId] : 0}">
+				</span>
+			</p>
+
+			<p>
+				稼働病床数：
+				<span th:text="${hospitalEditDto.operationalBedCounts != null
+					and hospitalEditDto.operationalBedCounts[bedType.bedTypeId] != null
+					? hospitalEditDto.operationalBedCounts[bedType.bedTypeId] : 0}">
+				</span>
+			</p>
+		</div>
+	</div>
+
+	<div>
+		<p>病院長名</p>
+		<span th:text="${hospitalEditDto.hospitalDirectorName}"></span>
+	</div>
+
+	<div>
+		<p>設立日</p>
+		<span th:text="${hospitalEditDto.establishedDate}"></span>
+	</div>
+
+	<div>
+		<p>メールアドレス</p>
+		<span th:text="${hospitalEditDto.hospitalMail}"></span>
+	</div>
+
+	<!-- 編集画面に戻る -->
+	<form th:action="@{/hospital/{hospitalId}/edit(hospitalId=${hospitalId})}" method="get">
+
+		<button type="submit">戻る</button>
+	</form>
+
+	<!-- 病院情報の変更処理へ進む -->
+	<form th:action="@{/hospital/{hospitalId}(hospitalId=${hospitalId})}" method="post">
+		<button type="submit">変更する</button>
+	</form>
+
+</body>
+
+</html>
