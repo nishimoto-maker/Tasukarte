@@ -24,5 +24,9 @@ public interface PatientRepository
 			String name,
 			Integer hospitalId
 			);
-
+	
+	Patient findByIdAndHospital_HospitalId(
+			Integer hospitalId,
+			Integer patientId
+			);
 }

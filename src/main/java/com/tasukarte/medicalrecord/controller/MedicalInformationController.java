@@ -2,6 +2,7 @@ package com.tasukarte.medicalrecord.controller;
 
 import java.util.List;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,8 +10,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.tasukarte.common.security.LoginUser;
+import com.tasukarte.medicalrecord.service.MedicalRecordService;
 import com.tasukarte.patient.entity.Patient;
-import com.tasukarte.patient.service.PatientService;
 
 // 指定したURLにアクセスされた時に、
 // 対応したメソッドを呼び出すクラスであることを指示
@@ -20,13 +22,13 @@ import com.tasukarte.patient.service.PatientService;
 public class MedicalInformationController {
 	
 	// 必要なService(データ処理担当クラス)を持つためのフィールドを定義
-	private final PatientService patientService;
+	private final MedicalRecordService medicalRecordService;
 	
 	// コンストラクタで注入
 	public MedicalInformationController (
-			PatientService patientService
+			MedicalRecordService medicalRecordService
 			) {
-		this.patientService = patientService;
+		this.medicalRecordService = medicalRecordService;
 	}
 	
 	// 【診療情報管理トップ】初回表示
@@ -47,11 +49,14 @@ public class MedicalInformationController {
 			// URLの直接入力によるアクセスがあったとしても
 			// エラーで止めずelse句に回せるようにrequired=falseをつける
 			@RequestParam(required=false) String searchPatientName,
+			@AuthenticationPrincipal LoginUser loginUser,
 			Model model
 			) {
 		if (searchPatientName != null && !searchPatientName.isBlank()) {
 			// 検索欄に正しく入力があった場合は検索を実行
-			List<Patient> patients = patientService.searchPatientsByName(searchPatientName);
+			// medicalrecordServiceに患者名検索メソッドを作る
+			List<Patient> patients =
+					medicalRecordService.searchPatientsByName(loginUser, searchPatientName);
 			model.addAttribute("patients", patients);
 		} else {
 			// 空欄でボタンが押された場合、エラーメッセージを渡す
@@ -61,16 +66,20 @@ public class MedicalInformationController {
 		return "medical-records/top";
 	}
 	
-	// トップから選択された患者の詳細情報と、各種登録へ遷移できるボタンが配置された
+	// トップから選択された患者の詳細情報と、
+	// 各種登録へ遷移できるボタンが配置された
 	// 【患者情報照会・登録内容選択】を表示
 	@GetMapping("/patients/{patientId}")
 	public String showPatientRegistrationMenu(
 			@PathVariable Integer id,
 			@RequestParam String searchPatientName,
+			@AuthenticationPrincipal LoginUser loginUser,
 			Model model
 			) {
 		// URLに含められたIDで患者を特定し情報を取得、渡す
-		Patient patient = patientService.findPatientById(id);
+		Patient patient = medicalRecordService.findPatientById(
+				loginUser,id
+				);
 		model.addAttribute("patient", patient);
 		// トップに戻ったとき検索状態を復元するために渡す
 		model.addAttribute("searchPatientName", searchPatientName);

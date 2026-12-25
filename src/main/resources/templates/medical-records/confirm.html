@@ -34,13 +34,39 @@
 
 <h1>診療記録登録内容確認</h1>
 
+<!-- 新規登録時 -->
 <form
+	th:if="${medicalRecordRegisterDto.medicalRecordId == null}"
 	th:object="${medicalRecordRegisterDto}"
 	th:action="@{/medical-records/register/{patientId}/back(
 		patientId=${patient.patientId}
 	)}"
 	method="post">
 	
+	<input type="hidden" th:field="*{diseaseName}">
+	<input type="hidden" th:field="*{outcome}">
+	<input type="hidden" th:field="*{outcomeDate}">
+	<input type="hidden" th:field="*{progressS}">
+	<input type="hidden" th:field="*{progressO}">
+	<input type="hidden" th:field="*{progressA}">
+	<input type="hidden" th:field="*{progressP}">
+	<input type="hidden" th:field="*{procedure}">
+	<input type="hidden" th:field="*{followUpDate}">
+	<input type="hidden" th:field="*{hasPrescription}">
+	
+	<button type="submit">修正する</button>
+</form>
+
+<!-- 編集時 -->
+<form
+	th:if="${medicalRecordRegisterDto.medicalRecordId != null}"
+	th:object="${medicalRecordRegisterDto}"
+	th:action="@{/medical-records/{recordId}/edit/back(
+		recordId=${medicalRecordRegisterDto.medicalRecordId}
+	)}"
+	method="post">
+	
+	<input type="hidden" th:field="*{medicalRecordId}">
 	<input type="hidden" th:field="*{diseaseName}">
 	<input type="hidden" th:field="*{outcome}">
 	<input type="hidden" th:field="*{outcomeDate}">
