@@ -40,10 +40,20 @@
 
 <h1>診療記録登録</h1>
 
-<form th:action="@{/medical-information/patients/{patientId}(
-	patientId=${patient.patientId}
+<form
+	th:if="${medicalRecordId == null}"
+	th:action="@{/medical-information/patients/{patientId}(
+		patientId=${patient.patientId}
 	)}">
 	<button type="submit">登録をやめる</button>
+</form>
+
+<form
+	th:if="${medicalRecordId != null}"
+	th:action="@{/medical-information/{recordId}/(
+		recordId=${medicalRecordId}
+	)}">
+	<button type="submit">編集をやめる</button>
 </form>
 
 <button type="submit" form="medicalRecordForm">

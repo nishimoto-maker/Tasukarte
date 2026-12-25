@@ -4,7 +4,7 @@ public class MedicalRecordSearchDto {
 	private String patientName;
 	private Boolean continuing;
 	private String diseaseName;
-	private Integer outcome;
+	private String outcome;
 	
 	public String getPatientName() {
 		return patientName;
@@ -27,10 +27,10 @@ public class MedicalRecordSearchDto {
 		this.diseaseName = diseaseName;
 	}
 	
-	public Integer getOutcome() {
+	public String getOutcome() {
 		return outcome;
 	}
-	public void setOutcome(Integer outcome) {
+	public void setOutcome(String outcome) {
 		this.outcome = outcome;
 	}
 }

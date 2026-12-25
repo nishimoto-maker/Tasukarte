@@ -1,6 +1,5 @@
 package com.tasukarte.medicalrecord.controller;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,7 +25,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/medical-records")
 public class MedicalRecordController {
-	// 必要なServiceを持つためのフィールドを定義
+	// 必要なServiceを保持するためのフィールドを定義
 	private final MedicalRecordService medicalRecordService;
 	private final PatientService patientService;
 	
@@ -47,13 +46,17 @@ public class MedicalRecordController {
 			) {
 		// HTML側でth:object/th:fieldで対応させるために、
 		// 空の診療記録登録DTOを渡しておく
-		model.addAttribute("medicalRecordRegisterDto", new MedicalRecordRegisterDto());
-		model.addAttribute("patient", patientService.findPatientById(patientId));
+		model.addAttribute(
+				"medicalRecordRegisterDto",
+				new MedicalRecordRegisterDto());
+		model.addAttribute(
+				"patient",
+				patientService.findPatientById(patientId)
+				);
 		return "medicalrecords/register";
 	}
 	
 	// 【登録内容確認】表示
-	// POSTにすることで不正アクセス(URL直アクセスによるエラー)を防ぐ一手になる
 	@PostMapping("/register/{patientId}/confirm")
 	public String confirmRegister(
 			@PathVariable Integer patientId,
@@ -62,7 +65,10 @@ public class MedicalRecordController {
 			BindingResult result,
 			Model model
 			) {
-		model.addAttribute("patient", patientService.findPatientById(patientId));
+		model.addAttribute(
+				"patient",
+				patientService.findPatientById(patientId)
+				);
 		
 		if (result.hasErrors()) {
 			// バリデーションエラーがあれば戻す
@@ -101,8 +107,12 @@ public class MedicalRecordController {
 					medicalRecordRegisterDto,
 					patientId
 					);
-			model.addAttribute("patient", patientService.findPatientById(patientId));
+			model.addAttribute(
+					"patient",
+					patientService.findPatientById(patientId)
+					);
 			
+			// TODO 遷移先URLを確認し、設定する
 			return "処方箋作成画面";
 		} else {
 			// 処方箋無なら【完了】へ
@@ -120,7 +130,10 @@ public class MedicalRecordController {
 	// 検索条件を入れるために、空のDTOを渡しておく
 	@GetMapping()
 	public String showMedicalRecordsList(Model model) {
-		model.addAttribute("medicalRecordSearchDto", new MedicalRecordSearchDto());
+		model.addAttribute(
+				"medicalRecordSearchDto",
+				new MedicalRecordSearchDto()
+				);
 		return "medicalrecords/list";
 	}
 	
@@ -129,19 +142,13 @@ public class MedicalRecordController {
 	// 並び順は作成日の降順固定、すべて空欄なら作成日降順の全件取得
 	@GetMapping("/search")
 	public String searchMedicalRecords(
-			@Valid @ModelAttribute MedicalRecordSearchDto searchDto,
-			BindingResult result,
+			@ModelAttribute MedicalRecordSearchDto searchDto,
 			Model model
 			) {
-		List<MedicalRecord> medicalRecordsList;
+		List<MedicalRecord> medicalRecordsList =
+				medicalRecordService.searchMedicalRecords(searchDto);
 		
-		// 各入力欄に不備がある場合、空のリストを返してメッセージを表示する
-		if (result.hasErrors()) {
-			medicalRecordsList = Collections.emptyList();
-			model.addAttribute("medicalRecords", medicalRecordsList);
-		}
-		
-		medicalRecordsList = medicalRecordService.searchMedicalRecords(searchDto);
+		model.addAttribute("medicalRecordDto", searchDto);
 		model.addAttribute("medicalRecordsList", medicalRecordsList);
 		
 		return "medicalrecords/list";
@@ -154,7 +161,8 @@ public class MedicalRecordController {
 			Model model
 			) {
 		// IDで診療記録を1件取得
-		MedicalRecord medicalRecord = medicalRecordService.findMedicalRecordById(recordId);
+		MedicalRecord medicalRecord =
+				medicalRecordService.findMedicalRecordById(recordId);
 		
 		// ↑で取得した診療記録から患者を取り出す
 		// 設定によってはDBへの追加アクセスが発生するらしい、要検証
@@ -162,7 +170,8 @@ public class MedicalRecordController {
 		Patient patient = medicalRecord.getPatient();
 		
 		// ↑の患者に関連する診療記録を一覧取得
-		List<MedicalRecord> patientRecords = medicalRecordService.findPatientRecords(p.getPatientId());
+		List<MedicalRecord> patientRecords =
+				medicalRecordService.findPatientRecords(patient.getPatientId());
 		
 		model.addAttribute("medicalRecord", medicalRecord);
 		model.addAttribute("patient", patient);
@@ -172,26 +181,88 @@ public class MedicalRecordController {
 	
 	// 【編集】の表示
 	@GetMapping("/{recordId}/edit")
-	public String showMedicalRecordEdit() {
-		return "【登録(編集)】";
+	public String showMedicalRecordEdit(
+			@PathVariable Integer recordId,
+			Model model
+			) {
+		MedicalRecordRegisterDto medicalRecordRegisterDto =
+				medicalRecordService.findMedicalRecordRegisterDtoById(recordId);
+		
+		if (medicalRecordRegisterDto == null) {
+			return "redirect:/medical-records";
+		}
+		model.addAttribute("medicalRecordRegisterDto", medicalRecordRegisterDto);
+		return "medicalrecords/register";
 	}
 	
 	// 編集内容の確認
 	@PostMapping("/{recordId}/edit/confirm")
-	public String showMedicalRecordUpdateConfirmation() {
-		return "【登録内容確認(編集内容確認)】";
+	public String showMedicalRecordUpdateConfirmation(
+			@PathVariable Integer recordId,
+			@Valid @ModelAttribute MedicalRecordRegisterDto medicalRecordRegisterDto,
+			BindingResult result,
+			Model model
+			) {
+		medicalRecordRegisterDto.setMedicalRecordId(recordId);
+		
+		MedicalRecord medicalRecord =
+				medicalRecordService.findMedicalRecordById(recordId);
+		if (medicalRecord == null) {
+			return "redirect:/medical-records";
+		}
+		Patient patient = medicalRecord.getPatient();
+		model.addAttribute("patient", patient);
+		
+		if (result.hasErrors()) {
+			return "medicalrecords/register";
+		}
+		
+		return "medicalrecords/confirm";
 	}
 	
 	// 【編集確認】から【編集】に戻る用
 	@PostMapping("/{recordId}/edit/back")
-	public String backToEditForm() {
-		return "【登録(編集)】";
+	public String backToEditForm(
+			@PathVariable Integer recordId,
+			@ModelAttribute MedicalRecordRegisterDto medicalRecordRegisterDto,
+			Model model
+			) {
+		MedicalRecord medicalRecord =
+				medicalRecordService.findMedicalRecordById(recordId);
+		Patient patient = medicalRecord.getPatient();
+		model.addAttribute("patient", patient);
+		return "/medicalrecords/register";
 	}
 	
 	// DBを更新
 	@PostMapping("/{recordId}/edit")
-	public String updateMedicalRecord() {
-		return "redirect:/medical-records/{recordId}/edit/complete";
+	public String updateMedicalRecord(
+			@AuthenticationPrincipal LoginUser loginUser,
+			@PathVariable Integer recordId,
+			@ModelAttribute MedicalRecordRegisterDto medicalRecordRegisterDto,
+			Model model
+			) {
+		// 診療記録を更新する
+		medicalRecordService.updateMedicalRecord(
+				loginUser,
+				medicalRecordRegisterDto,
+				recordId
+				);
+		
+		if (medicalRecordRegisterDto.isHasPrescription()) {
+			// 処方箋有りなら処方箋作成へ
+			MedicalRecord medicalRecord =
+					medicalRecordService.findMedicalRecordById(recordId);
+			
+			Patient patient = medicalRecord.getPatient();
+			model.addAttribute("patient", patient);
+			
+			// TODO 処方箋作成画面への遷移
+			return "処方箋作成画面";
+		} else {
+			// 処方箋無しなら編集完了へ
+			return "redirect:/medical-records/" + recordId + "/edit/complete";
+		}
 	}
 	
 	// DB更新後、【完了】を表示
